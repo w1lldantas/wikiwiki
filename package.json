@@ -1,0 +1,13 @@
+{
+  "name": "wikiwiki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension that keeps your preferred playback speed.",
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.12"
+  }
+}
