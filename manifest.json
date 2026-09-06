@@ -3,40 +3,22 @@
   "name": "Wikiwiki",
   "version": "1.0",
   "description": "Automatically applies your preferred playback speed (1x to 3x) on any site.",
-  "permissions": [
-    "storage",
-    "scripting",
-    "activeTab",
-    "webNavigation"
-  ],
+  "permissions": ["storage", "scripting", "activeTab", "webNavigation"],
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
+      "matches": ["<all_urls>"],
       "all_frames": true,
       "match_about_blank": true,
       "run_at": "document_start",
       "world": "MAIN",
-      "js": [
-        "lock.js",
-        "gestures.js",
-        "media.js",
-        "engine.js"
-      ]
+      "js": ["lock.js", "gestures.js", "media.js", "engine.js"]
     },
     {
-      "matches": [
-        "<all_urls>"
-      ],
+      "matches": ["<all_urls>"],
       "all_frames": true,
       "match_about_blank": true,
       "run_at": "document_start",
-      "js": [
-        "prefs.js",
-        "tab.js",
-        "content.js"
-      ]
+      "js": ["prefs.js", "tab.js", "content.js"]
     }
   ],
   "action": {

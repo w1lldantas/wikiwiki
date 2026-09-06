@@ -1,14 +1,24 @@
 (function () {
   const EVENTS = [
-    "loadstart", "emptied", "durationchange", "loadedmetadata", "loadeddata",
-    "canplay", "canplaythrough", "play", "playing", "ratechange", "seeked", "waiting"
+    "loadstart",
+    "emptied",
+    "durationchange",
+    "loadedmetadata",
+    "loadeddata",
+    "canplay",
+    "canplaythrough",
+    "play",
+    "playing",
+    "ratechange",
+    "seeked",
+    "waiting",
   ];
 
   const roots = window.__vsRoots;
   const observers = [];
 
   function notify(el, type) {
-    observers.forEach(fn => fn(el, type));
+    for (const fn of observers) fn(el, type);
   }
 
   function handle(e) {
@@ -16,7 +26,7 @@
   }
 
   function listenOn(target) {
-    EVENTS.forEach(ev => target.addEventListener(ev, handle, true));
+    for (const ev of EVENTS) target.addEventListener(ev, handle, true);
   }
 
   listenOn(document);
@@ -26,7 +36,7 @@
   const all = () => roots.media();
 
   function sweep() {
-    all().forEach(el => {
+    all().forEach((el) => {
       if (!el.__vsBound) {
         el.__vsBound = true;
         listenOn(el);
@@ -44,9 +54,15 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { sweep(); burst(); }
+    if (!document.hidden) {
+      sweep();
+      burst();
+    }
   });
-  window.addEventListener("pageshow", () => { sweep(); burst(); });
+  window.addEventListener("pageshow", () => {
+    sweep();
+    burst();
+  });
   window.addEventListener("focus", sweep);
 
   window.__vsMedia = { observe: (fn) => observers.push(fn), all, sweep, burst };

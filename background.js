@@ -1,16 +1,16 @@
 const GREEN = "#1a7f37";
-const RED   = "#c62828";
-const GREY  = "#6b7280";
+const RED = "#c62828";
+const GREY = "#6b7280";
 
 const state = new Map();
 
 function format(rate) {
   const r = Math.round(rate * 10) / 10;
-  return (Number.isInteger(r) ? r : r.toFixed(1)) + "x";
+  return `${Number.isInteger(r) ? r : r.toFixed(1)}x`;
 }
 
 function pick(frames) {
-  return [...frames.values()].find(f => f.hasMedia) || null;
+  return [...frames.values()].find((f) => f.hasMedia) || null;
 }
 
 async function paint(tabId) {
@@ -28,10 +28,10 @@ async function paint(tabId) {
     await chrome.action.setBadgeText({ tabId, text: format(report.rate) });
     await chrome.action.setBadgeBackgroundColor({
       tabId,
-      color: report.off ? GREY : (inSync ? GREEN : RED)
+      color: report.off ? GREY : inSync ? GREEN : RED,
     });
     await chrome.action.setBadgeTextColor?.({ tabId, color: "#ffffff" });
-  } catch (e) {}
+  } catch {}
 }
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
@@ -44,8 +44,8 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   paint(tabId);
 });
 
-chrome.tabs.onRemoved.addListener(tabId => state.delete(tabId));
+chrome.tabs.onRemoved.addListener((tabId) => state.delete(tabId));
 
-chrome.webNavigation.onCommitted.addListener(details => {
+chrome.webNavigation.onCommitted.addListener((details) => {
   if (details.frameId === 0) state.delete(details.tabId);
 });

@@ -5,14 +5,16 @@
   window.__vsTab = {
     isOff: () => off,
 
-    onChange(fn) { onChangeFn = fn; },
+    onChange(fn) {
+      onChangeFn = fn;
+    },
 
     status() {
       const seen = window.__vsStatus;
       return {
         off,
         hasMedia: seen ? seen.hasMedia : document.querySelector("video, audio") !== null,
-        rate: seen && seen.hasMedia ? seen.rate : null
+        rate: seen?.hasMedia ? seen.rate : null,
       };
     },
 
@@ -20,6 +22,6 @@
       off = !!value;
       onChangeFn?.();
       return { off };
-    }
+    },
   };
 })();

@@ -10,9 +10,9 @@
     last = { at: Date.now(), target: path[0] || e.target, type: e.type };
   }
 
-  ["pointerdown", "keydown", "wheel"].forEach(ev =>
-    document.addEventListener(ev, record, true)
-  );
+  for (const ev of ["pointerdown", "keydown", "wheel"]) {
+    document.addEventListener(ev, record, true);
+  }
 
   function ancestors(media) {
     const out = [];
@@ -26,14 +26,16 @@
 
   function inside(media, target) {
     if (!(target instanceof Node)) return false;
-    return ancestors(media).some(node => node.contains(target));
+    return ancestors(media).some((node) => node.contains(target));
   }
 
   window.__vsGestures = {
     wasUser(media) {
       if (Date.now() - last.at >= WINDOW_MS) return false;
-      return inside(media, last.target)
-        || (last.type === "keydown" && inside(media, document.activeElement));
-    }
+      return (
+        inside(media, last.target) ||
+        (last.type === "keydown" && inside(media, document.activeElement))
+      );
+    },
   };
 })();

@@ -6,7 +6,7 @@
   let off = false;
   let ready = false;
 
-  const rateNow = () => off ? 1 : target;
+  const rateNow = () => (off ? 1 : target);
 
   function skip(el) {
     const ignore = !!el.srcObject || el.duration === Infinity || el.__vsManual;
@@ -33,12 +33,12 @@
     try {
       el.defaultPlaybackRate = rate;
       el.playbackRate = rate;
-    } catch (e) {}
+    } catch {}
     el.__vsWriting = false;
   }
 
   function reapplyAll() {
-    window.__vsMedia.all().forEach(el => {
+    window.__vsMedia.all().forEach((el) => {
       el.__vsManual = false;
       el.__vsFixes = 0;
       apply(el);
@@ -52,22 +52,28 @@
     clearTimeout(reportTimer);
     reportTimer = setTimeout(() => {
       const list = window.__vsMedia.all();
-      const el = list.find(m => !m.paused && !m.ended) || list[0] || null;
+      const el = list.find((m) => !m.paused && !m.ended) || list[0] || null;
 
-      document.dispatchEvent(new CustomEvent("vs:status", {
-        detail: JSON.stringify({
-          hasMedia: !!el,
-          rate: el ? el.playbackRate : 1,
-          target: rateNow(),
-          off
-        })
-      }));
+      document.dispatchEvent(
+        new CustomEvent("vs:status", {
+          detail: JSON.stringify({
+            hasMedia: !!el,
+            rate: el ? el.playbackRate : 1,
+            target: rateNow(),
+            off,
+          }),
+        }),
+      );
     }, REPORT_DELAY);
   }
 
   document.addEventListener("vs:config", (e) => {
     let config;
-    try { config = JSON.parse(e.detail); } catch (err) { return; }
+    try {
+      config = JSON.parse(e.detail);
+    } catch {
+      return;
+    }
 
     target = Number(config.rate) || 1;
     off = !!config.off;
@@ -94,8 +100,14 @@
     apply(el);
 
     if (type === "play" || type === "playing" || type === "loadedmetadata") {
-      setTimeout(() => { apply(el); report(); }, 0);
-      setTimeout(() => { apply(el); report(); }, 150);
+      setTimeout(() => {
+        apply(el);
+        report();
+      }, 0);
+      setTimeout(() => {
+        apply(el);
+        report();
+      }, 150);
     }
 
     report();

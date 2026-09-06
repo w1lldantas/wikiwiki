@@ -6,13 +6,15 @@
   const clamp = (v) => Math.min(MAX, Math.max(MIN, Number(v) || MIN));
 
   window.__vsPrefs = {
-    DEFAULTS, MIN, MAX, clamp,
+    DEFAULTS,
+    MIN,
+    MAX,
+    clamp,
 
     read: () => chrome.storage.sync.get(DEFAULTS),
 
-    write: (patch) => chrome.storage.sync.set(
-      "speed" in patch ? { ...patch, speed: clamp(patch.speed) } : patch
-    ),
+    write: (patch) =>
+      chrome.storage.sync.set("speed" in patch ? { ...patch, speed: clamp(patch.speed) } : patch),
 
     onChange(fn) {
       chrome.storage.onChanged.addListener((changes, area) => {
@@ -21,6 +23,6 @@
         for (const key in changes) delta[key] = changes[key].newValue;
         fn(delta);
       });
-    }
+    },
   };
 })();

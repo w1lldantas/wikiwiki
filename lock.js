@@ -7,27 +7,27 @@
     const root = attachShadow.call(this, init);
     try {
       roots.add(root);
-      onNewRoot.forEach(fn => fn(root));
-    } catch (e) {}
+      for (const fn of onNewRoot) fn(root);
+    } catch {}
     return root;
   };
 
   function collect(root, out) {
-    root.querySelectorAll("video, audio").forEach(el => out.add(el));
-    root.querySelectorAll("*").forEach(el => {
+    for (const el of root.querySelectorAll("video, audio")) out.add(el);
+    for (const el of root.querySelectorAll("*")) {
       if (el.shadowRoot) collect(el.shadowRoot, out);
-    });
+    }
   }
 
   window.__vsRoots = {
     media() {
       const out = new Set();
       collect(document, out);
-      roots.forEach(root => collect(root, out));
+      for (const root of roots) collect(root, out);
       return [...out];
     },
     each: (fn) => roots.forEach(fn),
-    onNew: (fn) => onNewRoot.push(fn)
+    onNew: (fn) => onNewRoot.push(fn),
   };
 
   function lock(prop) {
@@ -42,7 +42,7 @@
         const locked = this.__vsLock;
         if (locked == null || this.__vsWriting) return native.set.call(this, value);
         native.set.call(this, value === 1 && locked !== 1 ? locked : value);
-      }
+      },
     });
   }
 
