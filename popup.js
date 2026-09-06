@@ -6,6 +6,7 @@ const enabledEl = document.getElementById("enabled");
 const tabBtn    = document.getElementById("tabToggle");
 
 let tabOff = false;
+
 const isEnabled = () => enabledEl.checked;
 
 function render(rate) {
@@ -22,14 +23,6 @@ function paintTabButton() {
 function fnStatus() { return window.__vsTab ? window.__vsTab.status() : null; }
 function fnToggle(value) { return window.__vsTab ? window.__vsTab.toggle(value) : null; }
 
-function fnForce(rate) {
-  const list = document.querySelectorAll("video, audio");
-  list.forEach(m => {
-    try { m.defaultPlaybackRate = rate; m.playbackRate = rate; } catch (e) {}
-  });
-  return list.length;
-}
-
 async function inAllFrames(func, args = []) {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -38,7 +31,7 @@ async function inAllFrames(func, args = []) {
     });
     return { ok: true, results: res.map(r => r.result) };
   } catch (e) {
-    return { ok: false, results: [] };   // chrome://, web store, etc.
+    return { ok: false, results: [] };
   }
 }
 
@@ -46,16 +39,15 @@ async function save(rate) {
   render(rate);
   await prefs.write({ speed: rate, enabled: isEnabled() });
 
-  const target = (isEnabled() && !tabOff) ? prefs.clamp(rate) : 1;
-  const { ok, results } = await inAllFrames(fnForce, [target]);
-  const count = results.reduce((a, b) => a + (b || 0), 0);
+  const { ok, results } = await inAllFrames(fnStatus);
+  const hasMedia = results.filter(Boolean).some(f => f.hasMedia);
 
   statusEl.textContent =
-    !ok           ? "No access to this page" :
-    !isEnabled()  ? "Automatic mode is off" :
-    tabOff        ? "Disabled on this tab" :
-    count === 0   ? "Saved — no media on this tab" :
-                    "Applied ✓";
+    !ok          ? "No access to this page" :
+    !isEnabled() ? "Automatic mode is off" :
+    tabOff       ? "Disabled on this tab" :
+    !hasMedia    ? "Saved — no media on this tab" :
+                   "Applied ✓";
 }
 
 slider.addEventListener("input",  () => render(parseFloat(slider.value)));
