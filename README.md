@@ -19,6 +19,7 @@ Wikiwiki sets `defaultPlaybackRate` as well. When the player resets, it resets *
 - **Survives resets**: quality switches, re-buffering, and tab switching don't drop your speed
 - **Respects manual changes**: if you pick a speed inside the player's own menu, the extension backs off for that video
 - **Leaves calls alone**: WebRTC media (`srcObject`) and live streams are never touched, so Meet, Zoom and WhatsApp Web behave normally
+- **Quality cap**: optional ceiling on streaming resolution (2160p down to 480p). It's a ceiling, not a minimum: capped at 1080p, a 4K video plays at 1080p and a 720p one stays at 720p. Works on YouTube, hls.js and Shaka players
 - **Per-tab off switch**: disable on one tab without changing your global preference
 - **Idle-cheap**: no `MutationObserver`, no polling loop; costs nothing on pages without media
 
@@ -36,12 +37,13 @@ Works on any Chromium browser: Chrome, Edge, Brave, Opera.
 
 ## Usage
 
-Click the icon, drag the slider or hit a preset (1x / 1.5x / 2x / 2.5x / 3x). That's the whole setup from then on it applies automatically.
+Click the icon, drag the slider or hit a preset (1x / 1.5x / 2x / 3x / 4x / 5x). That's the whole setup from then on it applies automatically.
 
 | Control | What it does |
 |---|---|
-| Slider / presets | Sets your global preferred speed |
-| Apply automatically on all sites | Master switch; off means everything plays at 1x |
+| Slider / presets | Sets your global preferred speed, from 1x to 5x |
+| Max quality | Caps the streaming resolution; "No limit" leaves it to the player |
+| Apply on all sites | Master switch; off means everything plays at 1x |
 | Disable on this tab | Temporary, resets when the tab reloads |
 
 The popup shows the *actual* rate of the media playing in the current tab, which may differ from your stored preference if you changed it inside the player.
@@ -52,11 +54,12 @@ Five scripts load in order, each with a single reason to change:
 
 | File | Responsibility |
 |---|---|
-| `prefs.js` | Single source of truth for stored preferences. Loaded by both the content script and the popup, so key names and the 1–3 range are never duplicated. |
+| `prefs.js` | Single source of truth for stored preferences. Loaded by both the content script and the popup, so key names and the 1–5 range are never duplicated. |
 | `gestures.js` | Decides whether a rate change came from the user or from the page. Pure logic, no `chrome.*` calls, no DOM mutation. |
 | `tab.js` | Per-tab enable/disable state, and the only surface the popup injects into. |
 | `media.js` | Discovers media elements and reports events. The most fragile part, isolated on purpose, this is where you look when an exotic player misbehaves. |
 | `content.js` | The engine. The only file that touches `playbackRate`. |
+| `quality.js` | Caps streaming resolution, one adapter per player library (YouTube, hls.js, Shaka). Runs in the page world and reads `maxHeight` from the same `vs:config` event as the speed. |
 
 `popup.js` is UI only.
 
@@ -78,7 +81,8 @@ If you open the player's own speed menu and pick 1x, the extension shouldn't fig
 - Pre-roll ads play at your chosen speed too
 - The per-tab toggle lives in memory and resets on reload
 - No per-domain rules yet, a call app you want permanently excluded has to be toggled off each visit
-- Audio pitch correction follows the browser default; 3x sounds noticeably synthetic
+- Audio pitch correction follows the browser default; 3x and above sound noticeably synthetic
+- The quality cap only reaches YouTube, hls.js and Shaka. dash.js, Bitmovin and sites that bundle hls.js or Shaka without exposing them on `window` are not covered
 
 ## Roadmap
 
