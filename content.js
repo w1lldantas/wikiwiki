@@ -12,6 +12,7 @@ function push() {
       detail: JSON.stringify({
         rate: prefs.clamp(settings.speed),
         off: !settings.enabled || tabOff(),
+        maxHeight: settings.maxHeight || 0,
       }),
     }),
   );

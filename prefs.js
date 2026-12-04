@@ -1,7 +1,7 @@
 (function () {
-  const DEFAULTS = { speed: 1, enabled: true };
+  const DEFAULTS = { speed: 1, enabled: true, maxHeight: 0 };
   const MIN = 1;
-  const MAX = 3;
+  const MAX = 5;
 
   const clamp = (v) => Math.min(MAX, Math.max(MIN, Number(v) || MIN));
 
@@ -14,7 +14,9 @@
     read: () => chrome.storage.sync.get(DEFAULTS),
 
     write: (patch) =>
-      chrome.storage.sync.set("speed" in patch ? { ...patch, speed: clamp(patch.speed) } : patch),
+      chrome.storage.sync.set(
+        "speed" in patch ? { ...patch, speed: clamp(patch.speed) } : patch,
+      ),
 
     onChange(fn) {
       chrome.storage.onChanged.addListener((changes, area) => {

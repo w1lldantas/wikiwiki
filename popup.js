@@ -4,6 +4,7 @@ const valueEl = document.getElementById("value");
 const statusEl = document.getElementById("status");
 const enabledEl = document.getElementById("enabled");
 const tabBtn = document.getElementById("tabToggle");
+const qualityEl = document.getElementById("maxHeight");
 
 let tabOff = false;
 
@@ -13,11 +14,12 @@ function render(rate) {
   const v = prefs.clamp(rate);
   valueEl.textContent = `${v.toFixed(2)}x`;
   slider.value = v;
+  slider.style.setProperty("--range-progress", (v - prefs.MIN) / (prefs.MAX - prefs.MIN));
 }
 
 function paintTabButton() {
   tabBtn.textContent = tabOff ? "Enable on this tab" : "Disable on this tab";
-  tabBtn.style.background = tabOff ? "#ffe0e0" : "#f5f5f5";
+  tabBtn.classList.toggle("off", tabOff);
 }
 
 function fnStatus() {
@@ -29,7 +31,10 @@ function fnToggle(value) {
 
 async function inAllFrames(func, args = []) {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
     const res = await chrome.scripting.executeScript({
       target: { tabId: tab.id, allFrames: true },
       func,
@@ -68,6 +73,10 @@ for (const btn of document.querySelectorAll(".presets button")) {
 
 enabledEl.addEventListener("change", () => save(parseFloat(slider.value)));
 
+qualityEl.addEventListener("change", () =>
+  prefs.write({ maxHeight: Number(qualityEl.value) }),
+);
+
 tabBtn.addEventListener("click", async () => {
   tabOff = !tabOff;
   paintTabButton();
@@ -83,6 +92,7 @@ tabBtn.addEventListener("click", async () => {
   const saved = await prefs.read();
   enabledEl.checked = saved.enabled;
   render(saved.speed);
+  qualityEl.value = String(saved.maxHeight || 0);
 
   const { ok, results } = await inAllFrames(fnStatus);
   const frames = results.filter(Boolean);
