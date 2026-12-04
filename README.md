@@ -50,16 +50,19 @@ The popup shows the *actual* rate of the media playing in the current tab, which
 
 ## Architecture
 
-Five scripts load in order, each with a single reason to change:
+Scripts are split across two worlds. The page world (`"world": "MAIN"`) can override the media element's own setters, which the player sees; the isolated world can read `chrome.storage`. They talk through DOM events (`vs:config`, `vs:status`, `vs:ready`).
 
-| File | Responsibility |
-|---|---|
-| `prefs.js` | Single source of truth for stored preferences. Loaded by both the content script and the popup, so key names and the 1–5 range are never duplicated. |
-| `gestures.js` | Decides whether a rate change came from the user or from the page. Pure logic, no `chrome.*` calls, no DOM mutation. |
-| `tab.js` | Per-tab enable/disable state, and the only surface the popup injects into. |
-| `media.js` | Discovers media elements and reports events. The most fragile part, isolated on purpose, this is where you look when an exotic player misbehaves. |
-| `content.js` | The engine. The only file that touches `playbackRate`. |
-| `quality.js` | Caps streaming resolution, one adapter per player library (YouTube, hls.js, Shaka). Runs in the page world and reads `maxHeight` from the same `vs:config` event as the speed. |
+| File | World | Responsibility |
+|---|---|---|
+| `lock.js` | page | Intercepts the `playbackRate` and `defaultPlaybackRate` setters so a player can't force 1x back, and tracks open shadow roots. |
+| `gestures.js` | page | Decides whether a rate change came from the user or from the page. Pure logic, no `chrome.*` calls, no DOM mutation. |
+| `media.js` | page | Discovers media elements and reports events. The most fragile part, isolated on purpose, this is where you look when an exotic player misbehaves. |
+| `engine.js` | page | The engine. The only file that writes `playbackRate`. |
+| `quality.js` | page | Caps streaming resolution, one adapter per player library (YouTube, hls.js, Shaka). Reads `maxHeight` from the same `vs:config` event as the speed. |
+| `prefs.js` | isolated | Single source of truth for stored preferences. Loaded by both the content script and the popup, so key names and the 1–5 range are never duplicated. |
+| `tab.js` | isolated | Per-tab enable/disable state, and the only surface the popup injects into. |
+| `content.js` | isolated | Bridge. Reads preferences and tab state, sends them to the page world as `vs:config`, and forwards the page's status to the background. |
+| `background.js` | service worker | Toolbar badge with the current rate: green in sync, red when the site dropped the speed, grey when off. |
 
 `popup.js` is UI only.
 
@@ -88,7 +91,7 @@ If you open the player's own speed menu and pick 1x, the extension shouldn't fig
 
 - [ ] Extension icons
 - [ ] Keyboard shortcuts (requires a service worker)
-- [ ] Badge showing the current rate on the toolbar icon
+- [x] Badge showing the current rate on the toolbar icon
 - [ ] Per-domain rules and a blocklist
 - [ ] `preservesPitch` toggle
 - [ ] Persist the per-tab toggle via `chrome.storage.session`
@@ -100,6 +103,7 @@ If you open the player's own speed menu and pick 1x, the extension shouldn't fig
 | `storage` | Saves your speed preference |
 | `scripting` | Lets the popup read the real rate and toggle the current tab, in all frames |
 | `activeTab` | Scopes those injections to the tab you have open |
+| `webNavigation` | Clears the badge state when a tab navigates to a new page |
 
 No network requests, no analytics, no data leaves your browser.
 
